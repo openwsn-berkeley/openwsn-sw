@@ -99,6 +99,8 @@ class eventBusMonitor(object):
 
             mac   += u.calculateFCS(mac)
             
+            log.debug('sending packet to 6lowPan: {0}'.format(u.formatBuf(zep+mac))) #debug information of packet sent on mesh
+            
             try:
                 self.socket.sendto(
                     ''.join([chr(b) for b in zep+mac]),
