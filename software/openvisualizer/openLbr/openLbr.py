@@ -156,13 +156,13 @@ class OpenLbr(eventBusClient.eventBusClient):
             elif (len(lowpan['dst_addr'])==8):
                 dst_addr=lowpan['dst_addr']
             else:
-                log.warning('unsupported address format {0}'.format(lowpan['dst_addr']))
+                log.warning('unsupported address format {0}'.format(u.formatAddr(lowpan['dst_addr']))) # log info in human-comprensible format
                     
             lowpan['route'] = self._getSourceRoute(dst_addr)
             
             if len(lowpan['route'])<2:
                 # no source route could be found
-                log.warning('no source route to {0}'.format(lowpan['dst_addr']))
+                log.warning('no source route to {0}'.format(u.formatAddr(lowpan['dst_addr']))) # log info in human-comprensible format
                 # TODO: return ICMPv6 message
                 return
             
@@ -196,77 +196,90 @@ class OpenLbr(eventBusClient.eventBusClient):
         
         '''
         try:
-           ipv6dic={}
-           #build lowpan dictionary from the data
-           ipv6dic = self.lowpan_to_ipv6(data)
-           success = True
-           dispatchSignal = None
+            # log
+            # turn dictionnary of fields into raw bytes
+            #lowpan_bytes     = self.reassemble_lowpan(data)
+            #log.debug(self._format_lowpan(data,lowpan_bytes))
+            
+            ipv6dic = {}
+            #build lowpan dictionary from 6LoWPAN dictionnary
+            ipv6dic = self.lowpan_to_ipv6(data)
+            
+            print ipv6dic # my print
+            
+            # log
+            # turn dictionnary of fields into raw bytes
+            ipv6_bytes = self.reassemble_ipv6_packet(ipv6dic)
+            log.debug(self._format_IPv6(ipv6dic,ipv6_bytes))
            
-           #read next header
-           if (ipv6dic['next_header']==self.IANA_ICMPv6):
-               #icmp header
-               ipv6dic['icmpv6_type']=ipv6dic['payload'][0]
-               ipv6dic['icmpv6_code']=ipv6dic['payload'][1]
-               ipv6dic['icmpv6_checksum']=ipv6dic['payload'][2:4]
-               ipv6dic['app_payload']=ipv6dic['payload'][4:]
-             
-               #this function does the job
-               dispatchSignal=(tuple(ipv6dic['dst_addr']),self.PROTO_ICMPv6,ipv6dic['icmpv6_type'])
+            success = True
+            dispatchSignal = None
+           
+            #read next header
+            if (ipv6dic['next_header']==self.IANA_ICMPv6):
+                #icmp header
+                ipv6dic['icmpv6_type']=ipv6dic['payload'][0]
+                ipv6dic['icmpv6_code']=ipv6dic['payload'][1]
+                ipv6dic['icmpv6_checksum']=ipv6dic['payload'][2:4]
+                ipv6dic['app_payload']=ipv6dic['payload'][4:]
+              
+                #this function does the job
+                dispatchSignal=(tuple(ipv6dic['dst_addr']),self.PROTO_ICMPv6,ipv6dic['icmpv6_type'])
                
-           elif(ipv6dic['next_header']==self.IANA_UDP):
-               #udp header -- can be compressed.. assume first it is not compressed.
-               if (ipv6dic['payload'][0] & self.NHC_UDP_MASK==self.NHC_UDP_ID):
+            elif(ipv6dic['next_header']==self.IANA_UDP):
+                #udp header -- can be compressed.. assume first it is not compressed.
+                if (ipv6dic['payload'][0] & self.NHC_UDP_MASK==self.NHC_UDP_ID):
                   
-                  oldUdp=ipv6dic['payload'][:5]
-                  #re-arrange fields and inflate
-                  newUdp = []
-                  newUdp += oldUdp[1:3] # Source Port
-                  newUdp += oldUdp[3:5] # Destination Port
-                  length = 8+len(pkt[5:])
-                  newUdp += [(length & 0xFF00) >> 8] # Length
-                  newUdp += [(length & 0x00FF) >> 0]
-                  idxCS = len(newUdp) # remember index of checksum
-                  newUdp += [0x00,0x00] # Checksum (placeholder)
-                  #append payload to compute crc again
-                  newUdp += ipv6dic['payload'][5:] # data octets
+                    oldUdp=ipv6dic['payload'][:5]
+                    #re-arrange fields and inflate
+                    newUdp = []
+                    newUdp += oldUdp[1:3] # Source Port
+                    newUdp += oldUdp[3:5] # Destination Port
+                    length = 8+len(pkt[5:])
+                    newUdp += [(length & 0xFF00) >> 8] # Length
+                    newUdp += [(length & 0x00FF) >> 0]
+                    idxCS = len(newUdp) # remember index of checksum
+                    newUdp += [0x00,0x00] # Checksum (placeholder)
+                    #append payload to compute crc again
+                    newUdp += ipv6dic['payload'][5:] # data octets
                   
-                  checksum = u.calculateCRC(newUdp)
-                  #fill crc with the right value.
-                  newUdp[idxCS] = checksum[0]
-                  newUdp[idxCS+1] = checksum[1]
-                  #keep fields for later processing if needed
-                  ipv6dic['udp_src_port']=newUdp[:2]
-                  ipv6dic['udp_dest_port']=newUdp[2:4]
-                  ipv6dic['udp_length']=newUdp[4:6]
-                  ipv6dic['udp_checksum']=newUdp[6:8]
-                  ipv6dic['app_payload']=newUdp[8:]
+                    checksum = u.calculateCRC(newUdp)
+                    #fill crc with the right value.
+                    newUdp[idxCS] = checksum[0]
+                    newUdp[idxCS+1] = checksum[1]
+                    #keep fields for later processing if needed
+                    ipv6dic['udp_src_port']=newUdp[:2]
+                    ipv6dic['udp_dest_port']=newUdp[2:4]
+                    ipv6dic['udp_length']=newUdp[4:6]
+                    ipv6dic['udp_checksum']=newUdp[6:8]
+                    ipv6dic['app_payload']=newUdp[8:]
                  
-                  #substitute udp header by the uncompressed header.               
-                  ipv6dic['payload'] =newUdp[:8] + ipv6dic['payload'][5:]
-               else:
-                  #No UDP header compressed    
-                  ipv6dic['udp_src_port']=ipv6dic['payload'][:2]
-                  ipv6dic['udp_dest_port']=ipv6dic['payload'][2:4]
-                  ipv6dic['udp_length']=ipv6dic['payload'][4:6]
-                  ipv6dic['udp_checksum']=ipv6dic['payload'][6:8]
-                  ipv6dic['app_payload']=ipv6dic['payload'][8:]
+                    #substitute udp header by the uncompressed header.               
+                    ipv6dic['payload'] =newUdp[:8] + ipv6dic['payload'][5:]
+                else:
+                    #No UDP header compressed    
+                    ipv6dic['udp_src_port']=ipv6dic['payload'][:2]
+                    ipv6dic['udp_dest_port']=ipv6dic['payload'][2:4]
+                    ipv6dic['udp_length']=ipv6dic['payload'][4:6]
+                    ipv6dic['udp_checksum']=ipv6dic['payload'][6:8]
+                    ipv6dic['app_payload']=ipv6dic['payload'][8:]
                
-               dispatchSignal=(tuple(ipv6dic['dst_addr']),self.PROTO_UDP,tuple(ipv6dic['udp_dest_port']))
+                dispatchSignal=(tuple(ipv6dic['dst_addr']),self.PROTO_UDP,tuple(ipv6dic['udp_dest_port']))
                   
-           #keep payload and app_payload in case we want to assemble the message later. 
-           #ass source address is being retrieved from the IPHC header, the signal includes it in case
-           #receiver such as RPL DAO processing needs to know the source.               
+                #keep payload and app_payload in case we want to assemble the message later. 
+                #ass source address is being retrieved from the IPHC header, the signal includes it in case
+                #receiver such as RPL DAO processing needs to know the source.               
                    
-           success = self._dispatchProtocol(dispatchSignal,(ipv6dic['src_addr'],ipv6dic['app_payload']))    
+            success = self._dispatchProtocol(dispatchSignal,(ipv6dic['src_addr'],ipv6dic['app_payload']))    
            
-           if success == True:
-               return
+            if success == True:
+                return
                     
-           # assemble the packet and dispatch it again as nobody answer 
-           ipv6pkt=self.reassemble_ipv6_packet(ipv6dic)       
+            # assemble the packet and dispatch it again as nobody answer 
+            ipv6pkt=self.reassemble_ipv6_packet(ipv6dic)       
            
-           success = self._dispatchProtocol('v6ToInternet',ipv6pkt)    
-           #TODO if fails throw exception
+            success = self._dispatchProtocol('v6ToInternet',ipv6pkt)    
+            #TODO if fails throw exception
             
         except (ValueError,NotImplementedError) as err:
             log.error(err)
@@ -507,7 +520,7 @@ class OpenLbr(eventBusClient.eventBusClient):
         # sam
         sam = ((pkt_lowpan[1]) >> 4) & 0x03
         if (sam == self.IPHC_SAM_ELIDED):
-            log.error("unsupported sam==IPHC_SAM_ELIDED")
+            #pkt from the previous hop
             pkt_ipv6['src_addr'] = self.networkPrefix + mac_prev_hop
             
         elif (sam == self.IPHC_SAM_16B):
