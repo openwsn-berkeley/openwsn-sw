@@ -300,6 +300,48 @@ class StateTable(StateElem):
             self.data.append(self.meta[0]['rowClass']())
         self.data[notif.row].update(notif)
 
+# my
+class StateForwarding(StateElem):
+    
+    def update(self,notif):
+        StateElem.update(self)
+        if len(self.data)==0:
+            self.data.append({})
+        self.data[0]['forwSent']              = notif.forwSent
+        self.data[0]['forwRcvd']              = notif.forwRcvd
+
+# my
+class StateOpenCoap(StateElem):
+    
+    def update(self,notif):
+        StateElem.update(self)
+        if len(self.data)==0:
+            self.data.append({})
+        self.data[0]['coapSent']              = notif.coapSent
+        self.data[0]['coapRcvd']              = notif.coapRcvd
+        
+# my
+class StateOpenudp(StateElem):
+    
+    def update(self,notif):
+        StateElem.update(self)
+        if len(self.data)==0:
+            self.data.append({})
+        self.data[0]['dtgSent']              = notif.dtgSent
+        self.data[0]['dtgRcvd']              = notif.dtgRcvd
+        
+# my
+class StateUdpRand(StateElem):
+    
+    def update(self,notif):
+        StateElem.update(self)
+        if len(self.data)==0:
+            self.data.append({})
+        self.data[0]['pktGen']               = notif.pktGen
+        self.data[0]['pktSent']              = notif.pktSent
+        self.data[0]['pktRcvd']              = notif.pktRcvd
+
+
 class moteState(eventBusClient.eventBusClient):
     
     ST_OUPUTBUFFER      = 'OutputBuffer'
@@ -315,18 +357,24 @@ class moteState(eventBusClient.eventBusClient):
     ST_ISSYNC           = 'IsSync'
     ST_IDMANAGER        = 'IdManager'
     ST_MYDAGRANK        = 'MyDagRank'
-    ST_ALL              = [
-        ST_OUPUTBUFFER,
-        ST_ASN,
-        ST_MACSTATS,
-        ST_SCHEDULE,
-        ST_BACKOFF,
-        ST_QUEUE,
-        ST_NEIGHBORS,
-        ST_ISSYNC,
-        ST_IDMANAGER, 
-        ST_MYDAGRANK,
-    ]
+    ST_FORWARDING       = 'Forwarding'
+    ST_OPENCOAP         = 'OpenCoap'
+    ST_OPENUDP          = 'Openudp'
+    ST_UDPRAND          = 'UdpRand'# my
+    ST_ALL              = [ST_OUPUTBUFFER,
+                           ST_ASN,
+                           ST_MACSTATS,
+                           ST_SCHEDULE,
+                           ST_BACKOFF,
+                           ST_QUEUE,
+                           ST_NEIGHBORS,
+                           ST_ISSYNC,
+                           ST_IDMANAGER, 
+                           ST_MYDAGRANK,
+                           ST_FORWARDING,
+                           ST_OPENCOAP,
+                           ST_OPENUDP,
+                           ST_UDPRAND]# my
     
     TRIGGER_DAGROOT     = 'DAGroot'
     TRIGGER_ALL         = [
@@ -410,6 +458,10 @@ class moteState(eventBusClient.eventBusClient):
                                                 self.moteConnector
                                               )
         self.state[self.ST_MYDAGRANK]       = StateMyDagRank()
+        self.state[self.ST_FORWARDING]      = StateForwarding() # my
+        self.state[self.ST_OPENCOAP]        = StateOpenCoap()   # my
+        self.state[self.ST_OPENUDP]         = StateOpenudp()    # my
+        self.state[self.ST_UDPRAND]         = StateUdpRand()    # my
         
         self.notifHandlers = {
             self.parserStatus.named_tuple[self.ST_OUPUTBUFFER]:
@@ -432,6 +484,14 @@ class moteState(eventBusClient.eventBusClient):
                 self.state[self.ST_IDMANAGER].update,
             self.parserStatus.named_tuple[self.ST_MYDAGRANK]:
                 self.state[self.ST_MYDAGRANK].update,
+            self.parserStatus.named_tuple[self.ST_FORWARDING]: # my
+                self.state[self.ST_FORWARDING].update,
+            self.parserStatus.named_tuple[self.ST_OPENCOAP]:   # my
+                self.state[self.ST_OPENCOAP].update,
+            self.parserStatus.named_tuple[self.ST_OPENUDP]:    # my
+                self.state[self.ST_OPENUDP].update,
+            self.parserStatus.named_tuple[self.ST_UDPRAND]:    # my
+                self.state[self.ST_UDPRAND].update,
         }
     
     #======================== public ==========================================
