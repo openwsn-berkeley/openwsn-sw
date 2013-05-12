@@ -14,7 +14,7 @@ import sys
 import struct
 
 from fcntl import ioctl
-
+import openvisualizer_utils as u
 from eventBus import eventBusClient
 
 #============================ defines =========================================
@@ -24,9 +24,11 @@ TUN_IPv4_ADDRESS   = [ 10,  2,0,1] ##< The IPv4 address of the TUN interface.
 TUN_IPv4_NETWORK   = [ 10,  2,0,0] ##< The IPv4 address of the TUN interface's network.
 TUN_IPv4_NETMASK   = [255,255,0,0] ##< The IPv4 netmask of the TUN interface.
 
-IPV6PREFIX         = [0xBB,0xBB,0x0,0x0,0x0,0x0,0x0,0x0]
-IPV6PREFIX_STR     = "BBBB:0000:0000:0000"
+## insert 4 octedts ID tun for compatibility (it'll be discard) 
+VIRTUALTUNID = [0x00,0x00,0x86,0xdd]
 
+IPV6PREFIX_STR     = "BBBB:0000:0000:0000"
+IPV6PREFIX         = [0xBB,0xBB,0x0,0x0,0x0,0x0,0x0,0x0]
 IFF_TUN            = 0x0001
 TUNSETIFF          = 0x400454ca
 
@@ -69,15 +71,20 @@ class TunReadThread(threading.Thread):
             
             # wait for data
             p =  os.read(self.tunIf,self.ETHERNET_MTU)
-          
-            
+       
             # convert input from a string to a byte list
             p = [ord(b) for b in p]
             
+            # debug info
+            log.debug('packet captured on tun interface: {0}'.format(u.formatBuf(p)))
+
+            # remove tun ID octets
+            p = p[4:]
+            
             # make sure it's an IPv6 packet (starts with 0x6x)
-            if (p[0]&0xf0)!=0x60:
-               # this is not an IPv6 packet
-               continue
+            if (p[0]&0xf0) != 0x60: # insert p[4] because there are 4 octets ID Tun
+                log.debug('this is not an IPv6 packet')
+                continue
             
             # because of the nature of tun for Windows, p contains ETHERNET_MTU
             # bytes. Cut at length of IPv6 packet.
@@ -109,6 +116,8 @@ class OpenTunLinux(eventBusClient.eventBusClient):
         # store params
         
         # initialize parent class
+        
+        #======================== 6lowPAN->Internet ===========================
         eventBusClient.eventBusClient.__init__(
             self,
             name             = 'OpenTun',
@@ -124,6 +133,7 @@ class OpenTunLinux(eventBusClient.eventBusClient):
         # local variables
         self.tunIf           = self._createTunIf()
         
+        #======================== Internet->6lowPAN ===========================
         self.tunReadThread   = TunReadThread(
             self.tunIf,
             self._v6ToMesh_notif
@@ -146,7 +156,10 @@ class OpenTunLinux(eventBusClient.eventBusClient):
         \brief Called when receiving data from the EventBus.
         
         This function forwards the data to the the TUN interface.
+        Read from tun interface and forward to 6lowPAN
         '''
+        
+        data = VIRTUALTUNID + data
         
         # convert data to string
         data  = ''.join([chr(b) for b in data])
@@ -159,6 +172,7 @@ class OpenTunLinux(eventBusClient.eventBusClient):
         \brief Called when receiving data from the TUN interface.
         
         This function forwards the data to the the EventBus.
+        Read from 6lowPAN and forward to tun interface
         '''
         # dispatch to EventBus
         self.dispatch(
@@ -183,16 +197,24 @@ class OpenTunLinux(eventBusClient.eventBusClient):
         log.info("configuring IPv6 address...")
         v = os.system('ip tuntap add dev ' + ifname + ' mode tun user root')
         v = os.system('ip link set ' + ifname + ' up')
-        v = os.system('ip addr add ' + IPV6PREFIX_STR + '::1/64 dev ' + ifname)
-        v = os.system('ip addr add fe80::1/64 dev ' + ifname)
-                
+        v = os.system('ip -6 addr add ' + IPV6PREFIX_STR + '::1/64 dev ' + ifname)
+        v = os.system('ip -6 addr add fe80::1/64 dev ' + ifname)
+        
         #=====
         log.info("adding static route route...")
-        os.system('route -A inet6 add ' + IPV6PREFIX + '::/64 dev ' + ifname)
+        os.system('ip -6 route add ' + IPV6PREFIX_STR + ':1415:9200::/96 dev ' + ifname + ' metric 1') #added 'metric 1' for router-compatibility constraint (show ping packet on wireshark but don't send to mote at all)
+        #os.system('ip -6 route add ' + IPV6PREFIX_STR + '::/64 via ' + IPv6Prefix + '::1/64') # trying to set a gateway for this route
         
         #=====
         log.info("enabling IPv6 forwarding...")
-        os.system('echo 1 > /proc/sys/net/ipv6/conf/all/forwarding')       
+        os.system('echo 1 > /proc/sys/net/ipv6/conf/all/forwarding')
+        
+        #=====
+        print('\ncreated following virtual interface:')
+        os.system('ip addr show ' + ifname)
+        
+        #=====start radvd
+        #os.system('radvd start')
         
         return f
     
