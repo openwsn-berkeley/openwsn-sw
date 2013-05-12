@@ -98,6 +98,12 @@ class MoteStateGui(object):
                 [
                     moteState.moteState.ST_NEIGHBORS,
                 ],
+                [
+                moteState.moteState.ST_FORWARDING, # my
+                moteState.moteState.ST_OPENCOAP,   # my
+                moteState.moteState.ST_OPENUDP,    # my
+                moteState.moteState.ST_UDPRAND,    # my
+                ],
             ]
             for row in range(len(frameOrganization)):
                 tempRowFrame = Tkinter.Frame(thisFrame)
