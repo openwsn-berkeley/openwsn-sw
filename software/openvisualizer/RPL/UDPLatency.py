@@ -91,11 +91,11 @@ class UDPLatency(eventBusClient.eventBusClient):
         
         #add to dictionary and compute stats...
         self.stateLock.acquire()  
-        self.latencyStats.update({'addr':str(address),'stats':stats}) 
+        self.latencyStats.update({str(address):stats}) 
         self.stateLock.release()
         print self.latencyStats
         #log stats 
-        log.debug(self._formatUDPLatencyStat(self.latencyStats))
+        log.debug(self._formatUDPLatencyStat(self.latencyStats.get(str(address)), str(address)))
     
     
     
@@ -124,18 +124,19 @@ class UDPLatency(eventBusClient.eventBusClient):
 
 
     #===== formatting
-    def _formatUDPLatencyStat(self,stats):
+    def _formatUDPLatencyStat(self,stats, str):
+        
         output  = []
         output += ['']
         output += ['']
         output += ['============================= UDPLatency statistics =============================']
-        output += ['Mote address:          {0}'.format(stats.get('addr'))]
-        output += ['Min latency:           {0}'.format(stats.get('stats').get('min'))]
-        output += ['Max latency:           {0}'.format(stats.get('stats').get('max'))]
-        output += ['Num packets:           {0}'.format(stats.get('stats').get('num'))]
-        output += ['Avg latency:           {0}'.format(stats.get('stats').get('avg'))]
-        output += ['Latest latency:        {0}'.format(stats.get('stats').get('lastVal'))]
-        output += ['Preferred parent:      {0}'.format(stats.get('stats').get('prefParent'))]
-        output += ['Received:              {0}'.format(stats.get('stats').get('lastMsg'))]
+        output += ['Mote address:          {0}'.format(str)]
+        output += ['Min latency:           {0}'.format(stats.get('min'))]
+        output += ['Max latency:           {0}'.format(stats.get('max'))]
+        output += ['Num packets:           {0}'.format(stats.get('num'))]
+        output += ['Avg latency:           {0}'.format(stats.get('avg'))]
+        output += ['Latest latency:        {0}'.format(stats.get('lastVal'))]
+        output += ['Preferred parent:      {0}'.format(stats.get('prefParent'))]
+        output += ['Received:              {0}'.format(stats.get('lastMsg'))]
         output += ['']
         return '\n'.join(output)
