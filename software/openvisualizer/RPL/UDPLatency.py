@@ -93,7 +93,7 @@ class UDPLatency(eventBusClient.eventBusClient):
         self.stateLock.acquire()  
         self.latencyStats.update({str(address):stats}) 
         self.stateLock.release()
-        print self.latencyStats
+        
         #log stats 
         log.debug(self._formatUDPLatencyStat(self.latencyStats.get(str(address)), str(address)))
     
