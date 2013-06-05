@@ -14,7 +14,6 @@ log.setLevel(logging.ERROR)
 log.addHandler(NullHandler())
 
 import threading
-from   openType import typeUtils as u
 from eventBus import eventBusClient
 
 

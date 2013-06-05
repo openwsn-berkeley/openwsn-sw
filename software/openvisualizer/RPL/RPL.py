@@ -15,14 +15,12 @@ log.addHandler(NullHandler())
 
 import threading
 import struct
-from datetime import datetime
 
 from pydispatch import dispatcher
 
 from eventBus import eventBusClient
 import SourceRoute
 import openvisualizer_utils as u
-from   openType import typeUtils as tu
 
 class RPL(eventBusClient.eventBusClient):
     
@@ -80,7 +78,6 @@ class RPL(eventBusClient.eventBusClient):
         self.networkPrefix        = None
         self.dagRootEui64         = None
         self.sourceRoute          = SourceRoute.SourceRoute()
-        self.latencyStats         = {}
         
         # send a DIO periodically
         self._scheduleSendDIO(self.DIO_PERIOD) 
@@ -237,10 +234,11 @@ class RPL(eventBusClient.eventBusClient):
         # log
         output                    = []
         output                   += ['received DAO:']
-        output                   += ['- source :      {0}'.format(tu.formatAddress(source))]
-        output                   += ['- dao :         {0}'.format(tu.formatBuf(dao))]
+        output                   += ['- source :      {0}'.format(u.formatAddr(source))]
+        output                   += ['- dao :         {0}'.format(u.formatBuf(dao))]
         output                    = '\n'.join(output)
         log.debug(output)
+        print output
         
         # retrieve DAO header
         dao_header                = {}
@@ -292,10 +290,10 @@ class RPL(eventBusClient.eventBusClient):
         output               = []
         output              += ['parents:']
         for p in parents:
-            output          += ['- {0}'.format(tu.formatAddress(p))]
+            output          += ['- {0}'.format(u.formatAddr(p))]
         output              += ['children:']
         for p in children:
-            output          += ['- {0}'.format(tu.formatAddress(p))]
+            output          += ['- {0}'.format(u.formatAddr(p))]
         output               = '\n'.join(output)
         log.debug(output)
         print output
