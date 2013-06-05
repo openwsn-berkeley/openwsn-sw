@@ -267,7 +267,7 @@ class OpenLbr(eventBusClient.eventBusClient):
             if not self._dispatchProtocol('v6ToInternet',ipv6pkt):
                 output  = []
                 output += ['meshToV6 packet not dispatched:']
-                output += ['- destination : {0}'.format(dispatchSignal[0])]
+                output += ['- destination : {0}'.format(u.formatAddr(dispatchSignal[0]))]
                 output += ['- protocol :    {0}'.format(dispatchSignal[1])]
                 output += ['- port :        {0}'.format(dispatchSignal[2])]
                 output  = '\n'.join(output)

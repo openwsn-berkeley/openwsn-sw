@@ -206,8 +206,8 @@ class ParserStatus(Parser.Parser):
                                     [
                                         'SN' ,               # H my
                                     ],
-                                )
-
+                                )    
+    
     #======================== public ==========================================
     
     def parseInput(self,input):

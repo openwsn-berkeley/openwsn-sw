@@ -283,7 +283,7 @@ class StateMyDagRank(StateElem):
         if len(self.data)==0:
             self.data.append({})
         self.data[0]['myDAGrank']           = notif.myDAGrank
-        
+
 class StateNetLatency(StateElem): # MY
     
     def update(self,notif):
@@ -402,7 +402,7 @@ class moteState(eventBusClient.eventBusClient):
                                               )
         self.state[self.ST_MYDAGRANK]       = StateMyDagRank()
         self.state[self.ST_NETLATENCY]      = StateNetLatency() # MY
-
+        
         self.notifHandlers = {
             self.parserStatus.named_tuple[self.ST_OUPUTBUFFER]:
                 self.state[self.ST_OUPUTBUFFER].update,
@@ -426,6 +426,7 @@ class moteState(eventBusClient.eventBusClient):
                 self.state[self.ST_MYDAGRANK].update,
             self.parserStatus.named_tuple[self.ST_NETLATENCY]: # MY
                 self.state[self.ST_NETLATENCY].update,
+        
         }
               # initialize parent class
         eventBusClient.eventBusClient.__init__(
