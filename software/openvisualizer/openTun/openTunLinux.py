@@ -168,9 +168,14 @@ class OpenTunLinux(eventBusClient.eventBusClient):
         
         # convert data to string
         data  = ''.join([chr(b) for b in data])
-        
-        # write over tuntap interface
-        os.write(self.tunIf, data)
+            
+        try:
+            # write over tuntap interface
+            os.write(self.tunIf, data)
+        except Exception as err:
+            print err
+            log.error(err)
+            raise ValueError('Error writing to TUN')
     
     def _v6ToMesh_notif(self,data):
         '''
