@@ -205,6 +205,12 @@ class OpenLbr(eventBusClient.eventBusClient):
             #read next header
             if (ipv6dic['next_header']==self.IANA_ICMPv6):
                 #icmp header
+                if (len(ipv6dic['payload'])<5):
+                    log.critical("wrong payload lenght on ICMPv6 packet {0}".format(",".join(str(c) for c in data)))
+                    print "wrong payload lenght on ICMPv6 packet {0}".format(",".join(str(c) for c in data))
+                    return
+                
+                
                 ipv6dic['icmpv6_type']=ipv6dic['payload'][0]
                 ipv6dic['icmpv6_code']=ipv6dic['payload'][1]
                 ipv6dic['icmpv6_checksum']=ipv6dic['payload'][2:4]
@@ -215,6 +221,11 @@ class OpenLbr(eventBusClient.eventBusClient):
                  
             elif(ipv6dic['next_header']==self.IANA_UDP):
                 #udp header -- can be compressed.. assume first it is not compressed.
+                if (len(ipv6dic['payload'])<5):
+                    log.critical("wrong payload lenght on UDP packet {0}".format(",".join(str(c) for c in data)))
+                    print "wrong payload lenght on UDP packet {0}".format(",".join(str(c) for c in data))
+                    return
+                
                 if (ipv6dic['payload'][0] & self.NHC_UDP_MASK==self.NHC_UDP_ID):
                     
                     oldUdp=ipv6dic['payload'][:5]
@@ -264,15 +275,15 @@ class OpenLbr(eventBusClient.eventBusClient):
             # assemble the packet and dispatch it again as nobody answer 
             ipv6pkt=self.reassemble_ipv6_packet(ipv6dic)       
             
-            if not self.dispatch('v6ToInternet',ipv6pkt):
+            if not self._dispatchProtocol('v6ToInternet',ipv6pkt):
                 output  = []
                 output += ['meshToV6 packet not dispatched:']
                 output += ['- destination : {0}'.format(dispatchSignal[0])]
                 output += ['- protocol :    {0}'.format(dispatchSignal[1])]
                 output += ['- port :        {0}'.format(dispatchSignal[2])]
+                output += ['- raw data :    {0}'.format(",".join(str(c) for c in data))]
                 output  = '\n'.join(output)
                 log.error(output)
-                #TODO Also confirm any exception is caught by the enclosing try
             
         except (ValueError,NotImplementedError) as err:
             log.error(err)
