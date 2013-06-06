@@ -264,15 +264,7 @@ class OpenLbr(eventBusClient.eventBusClient):
             # assemble the packet and dispatch it again as nobody answer 
             ipv6pkt=self.reassemble_ipv6_packet(ipv6dic)       
             
-            if not self.dispatch('v6ToInternet',ipv6pkt):
-                output  = []
-                output += ['meshToV6 packet not dispatched:']
-                output += ['- destination : {0}'.format(dispatchSignal[0])]
-                output += ['- protocol :    {0}'.format(dispatchSignal[1])]
-                output += ['- port :        {0}'.format(dispatchSignal[2])]
-                output  = '\n'.join(output)
-                log.error(output)
-                #TODO Also confirm any exception is caught by the enclosing try
+            self.dispatch('v6ToInternet',ipv6pkt)
             
         except (ValueError,NotImplementedError) as err:
             log.error(err)
