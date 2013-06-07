@@ -114,10 +114,10 @@ def main():
     if len(sys.argv)>1:
         portToConnect = sys.argv[1]
     else:
-        serialPorts = moteProbe.findSerialPorts()
+        serialPorts   = moteProbe.findSerialPorts()
         print serialPorts
         portToConnect = _selectPort(serialPorts)
-    tcpPort        = TCP_PORT_START
+    tcpPort           = TCP_PORT_START
     
     # create a moteProbe
     moteProbe_handler = moteProbe.moteProbe(portToConnect,tcpPort)
@@ -140,7 +140,7 @@ def _selectPort(serialPorts):
         for serialPort in serialPorts:
             if port == serialPort:
                 return port
-    print 'Port not allowed, try again'
+        print 'Port not allowed, try again'
     
 #============================ application logging =============================
 import logging
