@@ -140,7 +140,7 @@ def _selectPort(serialPorts):
         for serialPort in serialPorts:
             if port == serialPort:
                 return port
-    print 'Port not allowed, try again'
+        print 'Port not allowed, try again'
     
 #============================ application logging =============================
 import logging
