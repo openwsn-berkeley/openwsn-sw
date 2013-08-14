@@ -47,6 +47,7 @@ Help('''
 Usage:
     scons [--sim|--simCount=n] <rungui|runcli>
     scons unittests
+    scons srcdoc
    
 Targets:
     rungui: Run OpenVisualizer GUI in build/openVisualizer directory.
@@ -56,7 +57,9 @@ Targets:
             --sim         Run in simulator mode with default count of 
                           motes.
             --simCount=n  Run in simulator mode with 'n' motes.
-''')
+            
+    srcdoc: Generates source documentation in build{0}html directory
+'''.format(os.sep))
 # Help for trace option on next line. Removed from help because trace 
 # implementation is not working.
 #           --trace       Run yappi-based memory trace
@@ -197,3 +200,31 @@ Alias(
         'unittests_RPL',
     ]
 )
+
+#===== srcdoc
+    
+def setupSrcDoc(env):
+    '''
+    Creates builder for Sphinx-based source documentation.
+    
+    Returns the targets reference for the Builder. Relies on Sphinx to
+    determine the need to rebuild based on out-of-date targets. Assumes
+    'sphinx-build' executable is available on OS search path.
+    '''
+    htmlDir     = os.path.join('build', 'html')
+    doctreesDir = os.path.join('build', 'doctrees')
+    
+    targets     = env.Command(
+        [htmlDir, doctreesDir],
+        'index.rst',
+        'sphinx-build -b html -d {0} . {1}'.format(doctreesDir, htmlDir)
+    )
+    Clean(targets, [htmlDir, doctreesDir])
+    AlwaysBuild(htmlDir)
+        
+    if 'srcdoc' in BUILD_TARGETS:
+        print "HTML docs generated in build{0}html directory.\n".format(os.sep)
+        
+    return targets
+
+Alias('srcdoc', setupSrcDoc(env))
