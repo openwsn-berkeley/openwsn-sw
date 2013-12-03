@@ -5,8 +5,8 @@
 # https://openwsn.atlassian.net/wiki/display/OW/License
 import logging
 log = logging.getLogger('openTunLinux')
-log.setLevel(logging.ERROR)
-log.addHandler(logging.NullHandler())
+# Do not set default log handlers here. Logging already has been initialized
+# because this class is imported on the fly, after logging is configured.
 
 import threading
 import time
