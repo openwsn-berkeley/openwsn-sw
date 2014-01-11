@@ -282,6 +282,15 @@ class StateIdManager(StateElem):
         StateElem.update(self)
         if len(self.data)==0:
             self.data.append({})
+            
+        # If this the first time we have been notified that this mote is DAGroot,
+        # we will dispatch the infoDagRoot event below.
+        if 'isDAGroot' in self.data[0]:
+            dagRootValue = self.data[0]['isDAGroot']
+        else:
+            dagRootValue = 0
+        isFirstDagRoot = dagRootValue == 0 and notif.isDAGroot == 1
+        
         self.data[0]['isDAGroot']           = notif.isDAGroot
         self.data[0]['isBridge']            = notif.isBridge
         if 'my16bID' not in self.data[0]:
@@ -305,15 +314,14 @@ class StateIdManager(StateElem):
                                         notif.myPrefix_bodyH,
                                         notif.myPrefix_bodyL)
         
-        # announce information about the DAG root to the eventBus
-        if self.data[0]['isDAGroot']==1:
-        
-            # dispatch
+        if isFirstDagRoot:
+            addr = self.data[0]['my64bID'].addr
+            log.info("First notification DAG root is ON for mote {0}".format(addr))
             self.eventBusClient.dispatch(
                 signal        = 'infoDagRoot',
                 data          = {
                                     'serialPort':   self.moteConnector.serialport,
-                                    'eui64':        self.data[0]['my64bID'].addr,
+                                    'eui64':        addr,
                                 },
             )
 
