@@ -230,7 +230,7 @@ class MoteHandler(threading.Thread):
     def run(self):
     
         # log
-        self.log.info('thread starting')
+        self.log.info('thread starting - mote {0}'.format(self.id))
         
         # switch on the mote
         self.hwSupply.switchOn()
