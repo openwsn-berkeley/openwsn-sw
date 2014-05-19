@@ -21,6 +21,7 @@ from openvisualizer.BspEmulator import BspLeds
 from openvisualizer.BspEmulator import BspRadio
 from openvisualizer.BspEmulator import BspRadiotimer
 from openvisualizer.BspEmulator import BspUart
+from openvisualizer.BspEmulator import BspSecurity
 from openvisualizer.BspEmulator import HwSupply
 from openvisualizer.BspEmulator import HwCrystal
 
@@ -84,6 +85,7 @@ class MoteHandler(threading.Thread):
         self.bspRadiotimer   = BspRadiotimer.BspRadiotimer(self)
         self.bspRadio        = BspRadio.BspRadio(self)
         self.bspUart         = BspUart.BspUart(self)
+        self.bspSecurity     = BspSecurity.BspSecurity(self)
         # status
         self.booted          = False
         self.cpuRunning      = threading.Lock()
@@ -189,6 +191,9 @@ class MoteHandler(threading.Thread):
         mote.set_callback(notifId('uart_writeCircularBuffer_FASTSIM'),    self.bspUart.cmd_writeCircularBuffer_FASTSIM)
         mote.set_callback(notifId('uart_writeBufferByLen_FASTSIM'),       self.bspUart.uart_writeBufferByLen_FASTSIM)
         mote.set_callback(notifId('uart_readByte'),                       self.bspUart.cmd_readByte)
+        # security
+        mote.set_callback(notifId('security_init'),                       self.bspSecurity.cmd_init)
+        mote.set_callback(notifId('security_decrypt'),                    self.bspSecurity.cmd_decrypt)
         
         # logging this module
         self.log             = logging.getLogger('MoteHandler_'+str(self.id))
