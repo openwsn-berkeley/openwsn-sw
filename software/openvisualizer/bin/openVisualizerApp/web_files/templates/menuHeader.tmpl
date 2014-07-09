@@ -14,6 +14,10 @@
                     <input type="radio" id="radio4" name="menu" />
                          <a id="help_link">Help</a>
                 </div>
+				<div class="block headercol2" id="menu2_radio">
+                    <input type="radio" id="radio5" name="menu" />
+                         <a style="float:right" id="shutdown_btn">Stop!</a>
+				</div>
                 <script>
                 // Use last mode ID for moteview if available
                 var moteid = decodeURIComponent(getCookies()["selected_mote"]);
@@ -25,9 +29,18 @@
 
                 $(function() {
                     $( "#menu_radio" ).buttonset();
+					$( "#menu2_radio" ).buttonset();
                 });
                 $( "#help_link" ).click(function() {
                     $( "#help_dialog" ).dialog( {width: 600} );
+                });
+				$( "#shutdown_btn" ).click(function() {
+					if(confirm("Are you sure you want to stop (terminate) the server?") == true){
+ 						$.ajax({
+ 							url: "/terminate",
+ 							context: document.body
+ 						});	
+ 					}
                 });
                 </script>
             </div>
