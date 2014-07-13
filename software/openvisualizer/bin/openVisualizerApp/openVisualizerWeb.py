@@ -39,6 +39,7 @@ from openvisualizer.BspEmulator   import VcdLogger
 
 
 from pydispatch import dispatcher
+import subprocess, signal
 
 class OpenVisualizerWeb(eventBusClient.eventBusClient):
     '''
@@ -96,7 +97,14 @@ class OpenVisualizerWeb(eventBusClient.eventBusClient):
         self.websrv.route(path='/topology/connections',   method='DELETE',callback=self._topologyConnectionsDelete)
         self.websrv.route(path='/topology/route',         method='GET',   callback=self._topologyRouteRetrieve)
         self.websrv.route(path='/static/<filepath:path>',                 callback=self._serverStatic)
-    
+        self.websrv.route(path='/terminate',                              callback=self._handle_terminate)
+
+    def _handle_terminate(self):
+         log.debug("sdsdf")
+         print "Shutting down ... done!"
+         os.kill(os.getpid(), signal.SIGTERM)
+         return {}
+ 
     @view('moteview.tmpl')
     def _showMoteview(self, moteid=None):
         '''
