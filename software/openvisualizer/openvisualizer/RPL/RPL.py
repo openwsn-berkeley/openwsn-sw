@@ -159,7 +159,7 @@ class RPL(eventBusClient.eventBusClient):
         '''
         Called when receiving fromMote.data.local, probably a DAO.
         '''      
-        # indicate data to topology
+        # indicate data to map
         self._indicateDAO(data)
         return True
     
@@ -369,7 +369,7 @@ class RPL(eventBusClient.eventBusClient):
         
         # if you get here, the DAO was parsed correctly
         
-        # update parents information with parents collected -- calls topology module.
+        # update parents information with parents collected -- calls map module.
         self.dispatch(          
             signal          = 'updateParents',
             data            =  (tuple(source),parents)  

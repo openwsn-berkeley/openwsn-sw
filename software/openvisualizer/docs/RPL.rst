@@ -25,10 +25,10 @@ RPL Package
     :undoc-members:
     :show-inheritance:
 
-:mod:`topology` Module
+:mod:`map` Module
 ----------------------
 
-.. automodule:: openvisualizer.RPL.topology
+.. automodule:: openvisualizer.RPL.map
     :members:
     :undoc-members:
     :show-inheritance:

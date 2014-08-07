@@ -14,7 +14,7 @@ import json
 import pytest
 
 import SourceRoute
-import topology
+import map
 import openvisualizer.openvisualizer_utils as u
 
 #============================ logging =========================================
@@ -61,13 +61,13 @@ def expectedSourceRoute(request):
 
 def test_sourceRoute(expectedSourceRoute):
     '''
-    This tests the following topology
+    This tests the following map
     
     MOTE_A <- MOTE_B <- MOTE_C <- MOTE_D
     '''
     
     sourceRoute = SourceRoute.SourceRoute()
-    topo        = topology.topology()
+    topo        = map.map()
     
     sourceRoute.dispatch(          
         signal          = 'updateParents',
