@@ -23,11 +23,11 @@ class Propagation(eventBusClient.eventBusClient):
     SIGNAL_WIRELESSTXSTART        = 'wirelessTxStart'
     SIGNAL_WIRELESSTXEND          = 'wirelessTxEnd'
     
-    def __init__(self,simTopology):
+    def __init__(self,simMap):
         
         # store params
         self.engine               = SimEngine.SimEngine()
-        self.simTopology          = simTopology
+        self.simMap               = simMap
         
         # local variables
         self.dataLock             = threading.Lock()
@@ -69,7 +69,7 @@ class Propagation(eventBusClient.eventBusClient):
         
         with self.dataLock:
             
-            if not self.simTopology:
+            if not self.simMap:
                 
                 #===== Pister-hack model
                 
@@ -99,7 +99,7 @@ class Propagation(eventBusClient.eventBusClient):
                 else:
                     pdr          = (Prx-SENSITIVITY_dBm)/GREY_AREA_dB
                 
-            elif self.simTopology=='linear':
+            elif self.simMap=='linear':
                 
                 # linear network
                 if fromMote==toMote+1:
@@ -107,13 +107,13 @@ class Propagation(eventBusClient.eventBusClient):
                 else:
                     pdr          = 0.0
             
-            elif self.simTopology=='fully-meshed':
+            elif self.simMap=='fully-meshed':
                 
                 pdr          = 1.0
             
             else:
                 
-                raise NotImplementedError('unsupported simTopology={0}'.format(self.simTopology))
+                raise NotImplementedError('unsupported simMap={0}'.format(self.simMap))
             
             #==== create, update or delete connection
             

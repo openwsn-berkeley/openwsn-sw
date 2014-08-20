@@ -21,7 +21,7 @@ from openvisualizer.RPL           import RPL
 from openvisualizer.openLbr       import openLbr
 from openvisualizer.openTun       import openTun
 from openvisualizer.RPL           import UDPLatency
-from openvisualizer.RPL           import topology
+from openvisualizer.RPL           import map
 from openvisualizer               import appdirs
 
 import openvisualizer.openvisualizer_utils as u
@@ -32,7 +32,7 @@ class OpenVisualizerApp(object):
     top-level functionality for several UI clients.
     '''
     
-    def __init__(self,confdir,datadir,logdir,simulatorMode,numMotes,trace,debug,simTopology):
+    def __init__(self,confdir,datadir,logdir,simulatorMode,numMotes,trace,debug,simMap):
         
         # store params
         self.confdir              = confdir
@@ -47,13 +47,13 @@ class OpenVisualizerApp(object):
         self.eventBusMonitor      = eventBusMonitor.eventBusMonitor()
         self.openLbr              = openLbr.OpenLbr()
         self.rpl                  = RPL.RPL()
-        self.topology             = topology.topology()
+        self.map                  = map.map()
         self.udpLatency           = UDPLatency.UDPLatency()
         self.openTun              = openTun.create() # call last since indicates prefix
         if self.simulatorMode:
             from openvisualizer.SimEngine import SimEngine, MoteHandler
             
-            self.simengine        = SimEngine.SimEngine(simTopology)
+            self.simengine        = SimEngine.SimEngine(simMap)
             self.simengine.start()
         
         # create a moteProbe for each mote
@@ -192,7 +192,7 @@ def main(parser=None):
         numMotes        = argspace.numMotes,
         trace           = argspace.trace,
         debug           = argspace.debug,
-        simTopology     = argspace.simTopology,
+        simMap          = argspace.simMap,
     )
 
 def _addParserArgs(parser):
@@ -220,8 +220,8 @@ def _addParserArgs(parser):
         action     = 'store_true',
         help       = 'enables memory debugging'
     )
-    parser.add_argument('-st', '--simTopology',
-        dest       = 'simTopology',
+    parser.add_argument('-st', '--simMap',
+        dest       = 'simMap',
         default    = '',
         action     = 'store',
         help       = 'force a certain toplogy (simulation mode only)'

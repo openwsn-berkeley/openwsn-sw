@@ -46,8 +46,8 @@ def uiRunner(target, source, env):
     elif env['SIMOPT']:
         argList.append('--sim')
     
-    if env['SIMTOPOLOGY']:
-        argList.append('--simTopology={0}'.format(env['SIMTOPOLOGY']))
+    if env['SIMMAP']:
+        argList.append('--simMap={0}'.format(env['SIMMAP']))
     
     if env['TRACEOPT']:
         argList.append('--trace')

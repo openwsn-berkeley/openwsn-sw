@@ -12,7 +12,7 @@ Module which receives DAO messages and calculates source routes.
                   April 2013
 '''
 import logging
-log = logging.getLogger('topology')
+log = logging.getLogger('map')
 log.setLevel(logging.ERROR)
 log.addHandler(logging.NullHandler())
 
@@ -21,7 +21,7 @@ import threading
 import openvisualizer.openvisualizer_utils as u
 from openvisualizer.eventBus import eventBusClient
 
-class topology(eventBusClient.eventBusClient):
+class map(eventBusClient.eventBusClient):
     
     def __init__(self):
         
@@ -31,7 +31,7 @@ class topology(eventBusClient.eventBusClient):
         
         eventBusClient.eventBusClient.__init__(
             self,
-            name                  = 'topology',
+            name                  = 'map',
             registrations         =  [
                 {
                     'sender'      : self.WILDCARD,
