@@ -114,6 +114,7 @@ class OpenVisualizerWeb(eventBusClient.eventBusClient,Cmd):
         on the methods due to the class-based implementation.
         '''
         self.websrv.route(path='/',                                       callback=self._showMoteview)
+        self.websrv.route(path="/api",                                    callback=self._api)
         self.websrv.route(path='/moteview',                               callback=self._showMoteview)
         self.websrv.route(path='/moteview/:moteid',                       callback=self._showMoteview)
         self.websrv.route(path='/motedata/:moteid',                       callback=self._getMoteData)
@@ -137,6 +138,13 @@ class OpenVisualizerWeb(eventBusClient.eventBusClient,Cmd):
             self.websrv.route(path='/rovers',                             callback=self._showrovers)
             self.websrv.route(path='/updateroverlist/:updatemsg',         callback=self._updateRoverList)
             self.websrv.route(path='/motesdiscovery/:srcip',              callback=self._motesDiscovery)
+
+    def _api(self):
+        """
+        REST API endpoint for OpenVisualizerWeb
+        :return:
+        """
+        return "Bonjour"
 
     @view('rovers.tmpl')
     def _showrovers(self):
