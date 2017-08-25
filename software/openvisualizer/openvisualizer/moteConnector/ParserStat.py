@@ -132,7 +132,7 @@ class ParserStat(Parser.Parser):
         return("UNKNOWN")
 
 
-    def ByteToCode(self, byte):
+    def ByteToStatus(self, byte):
         CODE = {
              'ENQUEUED'  : 1,
              'TXED'      : 2,
@@ -314,7 +314,7 @@ class ParserStat(Parser.Parser):
             log.info('STAT_ACK|addr={0}|asn={1}|status={2}|l2addr={3}'.format(
                 self.BytesToAddr(addr),
                 self.BytesToString(asnbytes),
-                self.ByteToCode(input[8]),
+                self.ByteToStatus(input[8]),
                 self.BytesToAddr(input[9:17])
                 ));
         elif (statType == self.SERTYPE_PKT_DROPPED):
@@ -322,9 +322,13 @@ class ParserStat(Parser.Parser):
 
 
         elif (statType == self.SERTYPE_DIO):
-            log.info('STAT_DIO|addr={0}|asn={1}|'.format(
+            log.info('STAT_DIO|addr={0}|asn={1}|status={2}|rplinstanceId={3}|rank={4}|DODAGID={5}'.format(
                 self.BytesToAddr(addr),
-                self.BytesToString(asnbytes),
+                 self.BytesToString(asnbytes),
+                self.ByteToStatus(input[8]),
+                input[9],
+                self.BytesToString(input[10:12]),
+                self.BytesToAddr(input[12:28])               
                 ));
 
         elif (statType == self.SERTYPE_DAO):
@@ -355,7 +359,7 @@ class ParserStat(Parser.Parser):
                 self.BytesToAddr(addr),
                 self.BytesToString(asnbytes),
                 self.ByteToSixtopCode(input[8]),
-                self.ByteToCode(input[9]),
+                self.ByteToStatus(input[9]),
                 self.BytesToAddr(input[10:18]),
                 self.BytesToCells(input[18:])       
                 ));
