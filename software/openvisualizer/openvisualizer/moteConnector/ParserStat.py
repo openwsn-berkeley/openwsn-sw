@@ -332,10 +332,12 @@ class ParserStat(Parser.Parser):
                 ));
 
         elif (statType == self.SERTYPE_DAO):
-            log.info('STAT_DAO|addr={0}|asn={1}|parent={2}'.format(
+            log.info('STAT_DAO|addr={0}|asn={1}|status={2}|parent={3}|DODAGID={4}'.format(
                 self.BytesToAddr(addr),
                 self.BytesToString(asnbytes),
-                self.BytesToAddr(input[7:15])
+                self.ByteToStatus(input[8]),
+                self.BytesToAddr(input[9:17]),
+                self.BytesToAddr(input[17:33])               
                 ));
                 
         elif (statType == self.SERTYPE_NODESTATE):
