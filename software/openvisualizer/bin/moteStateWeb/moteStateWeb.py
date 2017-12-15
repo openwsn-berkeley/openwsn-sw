@@ -85,6 +85,7 @@ for loggerName in ['moteProbe',
                    'ParserStatus',
                    'ParserInfoErrorCritical',
                    'ParserData',
+                   'ParserPrintf',
                    'moteState',
                    'OpenCli',
                    ]:
