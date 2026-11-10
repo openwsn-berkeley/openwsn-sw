@@ -1,4 +1,9 @@
-OpenWSN software: stuff that runs on a computer.
+This repository is deprecated in favor of [OpenVisualizer](https://github.com/openwsn-berkeley/openvisualizer).
+
+==============================================================
+
+
+Legacy OpenWSN software: stuff that runs on a computer.
 
 Part of UC Berkeley's OpenWSN project, http://www.openwsn.org/.
 
